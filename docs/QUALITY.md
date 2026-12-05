@@ -18,6 +18,26 @@ The 45-dependency result covers the selected installed Python environment. It do
 
 Before treating the whole project as meeting vulnerability-remediation criteria, record the exact resolved build packages and container platform/digest, scan their dependencies, and review the provider executable and its Go dependencies for applicable advisories. Upgrade or provide a fully tested compatible replacement for affected components. Keep unverified criteria marked unmet until this work is complete; a transport test alone is not a dependency audit.
 
+### Container openssl security update — 2026-12-05
+
+The pinned runtime base ships CPython's system TLS library `openssl`/`libssl3t64`
+`3.5.9-1~deb13u1`, affected by
+[DSA-6682-1](https://security-tracker.debian.org/tracker/DSA-6682-1)
+([CVE-2026-107494](https://security-tracker.debian.org/tracker/CVE-2026-107494))
+and [CVE-2026-124709](https://security-tracker.debian.org/tracker/CVE-2026-124709),
+both QUIC denial-of-service bugs reachable by a remote peer. Debian publishes the
+fixed `3.5.10-1~deb13u1` only in `trixie-security`; the base digest itself pins
+trixie main, which still offers `3.5.9`. The Dockerfile therefore upgrades
+`openssl`, `libssl3t64` and `openssl-provider-legacy` together to that exact
+revision with `-t trixie-security`, in the same targeted style as the XZ, APT,
+zlib and zstd repairs.
+
+The three packages are one source upload, so they must move as a set or the
+package manager refuses the partial upgrade. The base digest and every
+installer, build and runtime lock stay unchanged. The blocking gate on fixable
+HIGH/CRITICAL OS findings reported this; unfixed OS findings stay listed and
+this targeted repair is not a zero-vulnerability claim.
+
 ### Container zstd security update — 2026-11-25
 
 The pinned runtime base contains `libzstd1` version `1.5.7+dfsg-1`, which is
