@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "repository": "victron-venus/terraform-cloudflare-inverter-gateway",
-  "source_commit": "648f853b9eaed2cd5640c428c18df3952cb0c2f9",
-  "tested_head": "a4e66772b7c3b1737c5cff89979843477d823126",
-  "qualification_id": "7a08269b18aae0afa33e6942ec4023b315557db9",
-  "run_id": 43552645192,
+  "source_commit": "5d584e658a9541b1132d1503af033ce244ca9b40",
+  "tested_head": "2d2406821594c92ff4472f00863b6b5091466628",
+  "qualification_id": "a4ae5bde8d2f7f3cb6d528b74df05c8a0219c01d",
+  "run_id": 49019930551,
   "run_attempt": 1,
-  "run_url": "https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/actions/runs/43552645192",
+  "run_url": "https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/actions/runs/49019930551",
   "platform": "linux_amd64",
-  "go_version": "go1.27.4",
+  "go_version": "go1.27.5",
   "binary_name": "terraform-provider-cloudflare_v5.24.0",
-  "binary_sha256": "99331c0f0c0c79d21bee25c2345ef06984b7309411fec0ca6038d24b877846d0",
+  "binary_sha256": "54d0f99a7b4ece1ab2bb2d0ee35fcfd6882a98dd272f85f575232d880bc5e645",
   "shared_files": {
     "LICENSE": "d37fa7bf12f2b166d0e7f8fd167027da209a140f6cfd6254706a4c9d00ba1f94",
     ".terraform.lock.hcl": "2d46ea52dc5163361ba1460f7c246fd126632162f7e45d80c563503a73a1f35d",
-    "scripts/build_secure_provider.py": "7b734598b67bff213c3cc14afd6d1a6f3a36f8811e8184a818ceed624fe227b7",
-    "scripts/provider_test_shards.py": "5fc74f444152a4f9fe3e0b9bfa47194671db478b5841dd3c9f86b8b0907cfc84",
+    "scripts/build_secure_provider.py": "d56806bf9c164cf8038364d426e40919488f77f066caf91f9aec240f8d1652ff",
+    "scripts/provider_test_shards.py": "3a80f591af3ffffa638d455b1fa53a2281c97d1b93af75709d6c7d46fbc8e04a",
     "scripts/run_secure_profile.py": "0aea4ace33f33a29b907348feabac3ef2389594dd2ce98bcece5009fbe35b4da",
     "scripts/check_secure_provider.py": "0c388ddd3e5a39195c0590d542d99dbe3e880bfe39da10d421ffb990e5220592",
     "scripts/check_opentofu.py": "e5adfe75fab9dc43f890cdfa76d79931dda7ca138a25ce547f7eb8036ea7f373",
     "scripts/test_tls_profile.py": "4256acaf0cac6fe6bb06ed302bf4b366594762b00f4d75f1af721c940fbaef38",
-    "security/provider/manifest.json": "f38f406273eff85526703940d8cc58d1c9cfbcb5748d42c159fac690398e2e31",
-    "security/provider/go.mod": "1cd6277f7e56a82a69df381e0ef9547d818d67072b4d4c9cc02dd3fdb2181bcb",
-    "security/provider/go.sum": "061f95edea5f2879018cc37429b1c63b1c4ffa193f1b4338a3af7b8cbb2bf635",
+    "security/provider/manifest.json": "3338dae5a167319c04b6137b7df5552c8a77e83a72aa4665d98dde0f9869814a",
+    "security/provider/go.mod": "a3b9cba8fcb00b5b0bf4c0bcc090b334c462deb863fb6bf32b7ec42cb7d3122f",
+    "security/provider/go.sum": "df03faaab94a9ae4c4e2da4d96090f02d955f90d87629454d3256b5c7e111a94",
     "security/provider/LICENSE": "8659207f29b327845dd32bcc5bcbde42f7b9ed221d8596c38c13a9ac00cdb07e",
     "security/provider/NOTICE": "9cb2f465122e0850dd0374fcf78b280a6ef2bbb6a527bcf0242b09bb972992e6",
     "security/provider/opentofu-binaries.json": "b1cf6679cd2ffec5b26475287c539f9fee8ce1ebc6ce0f2bd7e2127cba94a3f5",
@@ -32,120 +32,120 @@
     {
       "index": 0,
       "file": "receipts/shard-0.zip",
-      "sha256": "1b1182ae4ce954feb991accc909a7fc0b5130e5c9439b4b3184130980477e661",
-      "artifact_id": 14098965401,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14098965401"
+      "sha256": "ab5f11770ad47e062b6c21ebdf1633e58085fffa42edea347dcae027b1e88c35",
+      "artifact_id": 16638327953,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16638327953"
     },
     {
       "index": 1,
       "file": "receipts/shard-1.zip",
-      "sha256": "362739966f298619e6d3323be006fb55c2f8e4f2cbc16af628a87afdc4c52ca0",
-      "artifact_id": 14098581544,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14098581544"
+      "sha256": "662c2304acd556c486299ab3d091bece1d961b4bd52afd417d106d5f7bb81881",
+      "artifact_id": 16637679013,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16637679013"
     },
     {
       "index": 2,
       "file": "receipts/shard-2.zip",
-      "sha256": "25f2d3f2c971aab8e5fb4dbb33bbe0cf5a6c0ec997213a1ce37f48f4cb99d40f",
-      "artifact_id": 14098432447,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14098432447"
+      "sha256": "d460efe8891537b2f0d580bf9e7def78d3c4dfef47dd6f76963cb5378bb804a2",
+      "artifact_id": 16638137330,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16638137330"
     },
     {
       "index": 3,
       "file": "receipts/shard-3.zip",
-      "sha256": "bb0ed39a6a3d8849663a6c2fbc2f887f32094c44a8b3ab713e24a4791c49a4ea",
-      "artifact_id": 14098122683,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14098122683"
+      "sha256": "e88addbe652ef63c5bfd232ac4e1b843c9ef495b77f9a3bc782d57f4436f9732",
+      "artifact_id": 16637807718,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16637807718"
     },
     {
       "index": 4,
       "file": "receipts/shard-4.zip",
-      "sha256": "2a71480adb77c0e527021895cc411d654ff12ce285f4edc02f1b5509c5ea348c",
-      "artifact_id": 14100074045,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14100074045"
+      "sha256": "8f38e669ea150cf1e4add03972558962352fc91581fb37df72e2de5cf5649781",
+      "artifact_id": 16638474504,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16638474504"
     },
     {
       "index": 5,
       "file": "receipts/shard-5.zip",
-      "sha256": "72c754eb1d0a13098719df6055c075d90dcc9d6b0063b851d5f52c74f823e35d",
-      "artifact_id": 14100960125,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14100960125"
+      "sha256": "989e8c7e840568ecb2af8d63df2beb08b5aede17ee9121ac5806208fa74ede0e",
+      "artifact_id": 16640396839,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16640396839"
     },
     {
       "index": 6,
       "file": "receipts/shard-6.zip",
-      "sha256": "b8ea6e7c18b5527ce055934c15e25e959169b8316edf07679c8c841920f4dcc7",
-      "artifact_id": 14099083942,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14099083942"
+      "sha256": "82e6dfd031749c55d9eb1009e8c8cfe9d742f4f64582ca5b6f60099082a670a3",
+      "artifact_id": 16639737036,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16639737036"
     },
     {
       "index": 7,
       "file": "receipts/shard-7.zip",
-      "sha256": "6929f3467f99c59755461bf8acf10a6ccaaafd00a3cd80a83aa9d13b32a9e6ab",
-      "artifact_id": 14099338657,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14099338657"
+      "sha256": "618489b086a02f2ed91c9f8d9904b2000f8ce023b1eb18189876ebe8e1d4956a",
+      "artifact_id": 16639189759,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16639189759"
     },
     {
       "index": 8,
       "file": "receipts/shard-8.zip",
-      "sha256": "8dc071328993235ef217cf82b53b6d11d6d675a9e3a5430a35c725cb4b76e288",
-      "artifact_id": 14101278269,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14101278269"
+      "sha256": "aab2c0a7a63257753c834de74d612a984dd24a940856c0c395549db9b5da7543",
+      "artifact_id": 16640227821,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16640227821"
     },
     {
       "index": 9,
       "file": "receipts/shard-9.zip",
-      "sha256": "84294bb1f171a8f9bfcd5b9eff2e0037c6751b25ed0388b9dc99abd8282c218a",
-      "artifact_id": 14101716826,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14101716826"
+      "sha256": "3be4578c3e25cb5308edd6d56d88a04214228e94e1a8d67e686bf0804a30ae9f",
+      "artifact_id": 16640643478,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16640643478"
     },
     {
       "index": 10,
       "file": "receipts/shard-10.zip",
-      "sha256": "c561a653a5bb517128cbcb891cd4b76b592bb233d7389a77adcb98e089e189ab",
-      "artifact_id": 14100984544,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14100984544"
+      "sha256": "44169f17dec669611cfa855eb1a4b3139366af3caf416adcc3cb34f66b48e29b",
+      "artifact_id": 16640253943,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16640253943"
     },
     {
       "index": 11,
       "file": "receipts/shard-11.zip",
-      "sha256": "32bb28ee839b3935f0278c7ba15499b6ff3c660098bddba47724d241a5a45a84",
-      "artifact_id": 14102405468,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14102405468"
+      "sha256": "165c9e07eb7108b3407388682d6047a7cb596ccc1bfcc75abfa2c37654f3d5ca",
+      "artifact_id": 16640988662,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16640988662"
     },
     {
       "index": 12,
       "file": "receipts/shard-12.zip",
-      "sha256": "0af60566819f92015e3cf95882914e0293c47124fe53407eb24a7350513fd258",
-      "artifact_id": 14103011352,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14103011352"
+      "sha256": "b0a0c99d0207f26664fb6ac835952ddb31e42f77972d90674929d3c4f7a49998",
+      "artifact_id": 16641882789,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16641882789"
     },
     {
       "index": 13,
       "file": "receipts/shard-13.zip",
-      "sha256": "cd6d2570af3a5823efa95c53c5f67d4e4cd4a97f67e15d4650285cddac65c4c0",
-      "artifact_id": 14102614144,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14102614144"
+      "sha256": "6326fdeba583c794f18d98857bbc263e6271b2d6361cfa41735436a99538781c",
+      "artifact_id": 16642299559,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16642299559"
     },
     {
       "index": 14,
       "file": "receipts/shard-14.zip",
-      "sha256": "383227e663669ad2308d7e19d6aafd98cf3ce75121cb47a3a6ab7aad4b757a08",
-      "artifact_id": 14102968900,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14102968900"
+      "sha256": "74adfe3bd2c67acf369fc28ad4ec96fa31e4177edb7a03afbfe3d0872f476e6f",
+      "artifact_id": 16642147682,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16642147682"
     },
     {
       "index": 15,
       "file": "receipts/shard-15.zip",
-      "sha256": "8bcd53982b7c5db8e6b6fb9163cf3a4b19b3a249b16a1c5f1e6303720e3f9194",
-      "artifact_id": 14104490999,
-      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14104490999"
+      "sha256": "b5932e23345c0665fb6247d8c1af5a5163f3395df339119cd70df0962c2878b2",
+      "artifact_id": 16643732391,
+      "artifact_url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16643732391"
     }
   ],
-  "qualified_provenance_sha256": "c9ebd92c81903efe7235073c3513f1cb637fc37c5483b00162eaed5e05757d0a",
+  "qualified_provenance_sha256": "273f52f383ab7f742fb84bdff222173e88686d15c414b1aceb94188b20c7be81",
   "qualification_artifact": {
-    "id": 14104419470,
-    "digest": "sha256:958dcc2acda332b6639e0d2512be74d90266c24e49cce7724f5b102abc00b2f8",
-    "url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/14104419470"
+    "id": 16645391072,
+    "digest": "sha256:354360525b84a15c6f1b0adfde3236b090354c22f7a850d0bffb745df9582fa6",
+    "url": "https://api.github.com/repos/victron-venus/terraform-cloudflare-inverter-gateway/actions/artifacts/16645391072"
   }
 }
