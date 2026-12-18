@@ -7,9 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 # Upgrade the pinned base for DSA-6549-1 (XZ), DSA-6607-1 (APT), DSA-6613-1 (zlib),
 # DSA-6657-1 (zstd), DSA-6682-1 (openssl QUIC, CVE-2026-107494 and
-# CVE-2026-124709) and DSA-6693-1 (glibc, CVE-2026-136270). The openssl and
-# glibc fixes are only in trixie-security, so the upgrade needs an explicit
-# security archive; the base pins trixie main.
+# CVE-2026-124709), DSA-6693-1 (glibc, CVE-2026-136270) and DSA-6714-1 (shadow,
+# CVE-2026-150246). The openssl, glibc and shadow fixes are only in
+# trixie-security, so the upgrade needs an explicit security archive; the base
+# pins trixie main.
 # Disable download retries while the old APT client bootstraps its own fix;
 # Debian signature verification stays enabled throughout.
 RUN apt-get -o Acquire::Retries=0 update \
@@ -20,6 +21,7 @@ RUN apt-get -o Acquire::Retries=0 update \
         openssl=3.5.10-1~deb13u1 libssl3t64=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
         libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
+        passwd=1:4.17.5-0+deb13u1 login.defs=1:4.17.5-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
 
 # Bootstrap only the official, hash-verified wheel before resolving/building anything.
