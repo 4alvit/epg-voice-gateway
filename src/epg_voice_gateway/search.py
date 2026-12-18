@@ -1,4 +1,7 @@
-"""Shared Unicode normalization for guide indexing and spoken title queries."""
+"""Shared Unicode normalization for guide indexing and spoken title queries.
+
+Casefolding keeps guide indexing and spoken queries on one comparison form.
+"""
 
 import re
 import unicodedata
