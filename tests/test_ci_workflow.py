@@ -1,6 +1,7 @@
 """Exercise the actual CI gate so skipped or cancelled suites cannot pass."""
 
 import ast
+import importlib.util
 import json
 import os
 import re
@@ -30,6 +31,8 @@ def test_ci_gate_requires_all_applicable_suites(python_result, node_result, cont
         "SCOPE_RESULT": "${{ needs.scope.result }}",
         "SCOPE_RUN": "${{ needs.scope.outputs.run }}",
         "SCOPE_REASON": "${{ needs.scope.outputs.reason }}",
+        "SCOPE_WORKER_RUN": "${{ needs.scope.outputs.worker_run }}",
+        "SCOPE_WORKER_REASON": "${{ needs.scope.outputs.worker_reason }}",
         "PYTHON_RESULT": "${{ needs.python_checks.result }}",
         "NODE_RESULT": "${{ needs.node_checks.result }}",
         "CONTAINER_RESULT": "${{ needs.container.result }}",
@@ -38,7 +41,8 @@ def test_ci_gate_requires_all_applicable_suites(python_result, node_result, cont
     }
     result = subprocess.run(
         ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]],
-        env={**os.environ, "SCOPE_RESULT": "success", "SCOPE_RUN": "true", "SCOPE_REASON": "non-documentation-change", "PYTHON_RESULT": python_result, "NODE_RESULT": node_result,
+        env={**os.environ, "SCOPE_RESULT": "success", "SCOPE_RUN": "true", "SCOPE_REASON": "non-documentation-change", "SCOPE_WORKER_RUN": "true",
+             "SCOPE_WORKER_REASON": "worker-input-change", "PYTHON_RESULT": python_result, "NODE_RESULT": node_result,
              "CONTAINER_RESULT": container_result, "WORKER_RESULT": worker_result, "PUBLIC_REPOSITORY": public},
         capture_output=True,
         text=True,
@@ -97,6 +101,7 @@ def test_public_forks_never_select_private_runner(private, event, same_repositor
     context = {
         "needs.scope.outputs.run": "true",
         "needs.scope.outputs.reason": "non-documentation-change",
+        "needs.scope.outputs.worker_run": "true",
         "github.event.repository.private": private,
         "github.event_name": event,
         "github.event.pull_request.head.repo.full_name": (
@@ -238,6 +243,7 @@ def test_docs_gate_requires_proven_classification_and_exact_skips(scope_result, 
     step = next(step for step in gate["steps"] if step.get("name") == "Verify required checks")
     result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]],
         env={**os.environ, "SCOPE_RESULT": scope_result, "SCOPE_RUN": scope_run, "SCOPE_REASON": reason,
+             "SCOPE_WORKER_RUN": "false", "SCOPE_WORKER_REASON": "documentation-only",
              "PYTHON_RESULT": child_result, "NODE_RESULT": child_result, "CONTAINER_RESULT": child_result,
              "WORKER_RESULT": child_result, "PUBLIC_REPOSITORY": "true"}, capture_output=True)
     assert (result.returncode == 0) is (scope_result == "success" and scope_run == "false" and reason == "documentation-only" and child_result == "skipped")
@@ -250,5 +256,116 @@ def test_all_expensive_jobs_require_scope_and_preserve_readme_build_input():
         assert job["needs"] == "scope"
         assert "needs.scope.outputs.run != 'false'" in job["if"]
         assert "needs.scope.outputs.reason != 'documentation-only'" in job["if"]
+    assert "needs.scope.outputs.worker_run != 'false'" in workflow["jobs"]["worker_profile"]["if"]
     scope = workflow["jobs"]["scope"]
     assert scope["steps"][-1]["run"] == 'python3 scripts/change_scope.py --require-path README.md --documentation-paths-json \'["GOVERNANCE.md", "ROADMAP.md"]\''
+
+
+def _gate_environment(**overrides):
+    environment = {
+        "SCOPE_RESULT": "success",
+        "SCOPE_RUN": "true",
+        "SCOPE_REASON": "non-documentation-change",
+        "SCOPE_WORKER_RUN": "true",
+        "SCOPE_WORKER_REASON": "worker-input-change",
+        "PYTHON_RESULT": "success",
+        "NODE_RESULT": "success",
+        "CONTAINER_RESULT": "success",
+        "WORKER_RESULT": "success",
+        "PUBLIC_REPOSITORY": "true",
+    }
+    environment.update(overrides)
+    return {**os.environ, **environment}
+
+
+def _run_gate(environment):
+    step = next(
+        step
+        for step in yaml.safe_load(WORKFLOW.read_text())["jobs"]["python"]["steps"]
+        if step.get("name") == "Verify required checks"
+    )
+    return subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize("worker_result", RESULTS)
+def test_a_provider_that_was_required_to_run_must_succeed(worker_result):
+    result = _run_gate(_gate_environment(WORKER_RESULT=worker_result))
+    assert (result.returncode == 0) is (worker_result == "success")
+    if worker_result != "success":
+        assert "Worker=" in result.stderr
+
+
+@pytest.mark.parametrize("worker_result", RESULTS)
+@pytest.mark.parametrize("reason", ["worker-inputs-unchanged", ""])
+def test_only_the_proven_unchanged_inputs_skip_is_accepted(worker_result, reason):
+    result = _run_gate(
+        _gate_environment(
+            SCOPE_WORKER_RUN="false",
+            SCOPE_WORKER_REASON=reason,
+            WORKER_RESULT=worker_result,
+        )
+    )
+    expected = reason == "worker-inputs-unchanged" and worker_result == "skipped"
+    assert (result.returncode == 0) is expected
+    if expected:
+        assert "required result skipped (worker-inputs-unchanged)" in result.stdout
+
+
+@pytest.mark.parametrize("worker_run", ["", "yes", "TRUE"])
+def test_an_unrecognized_provider_classification_reddens_the_gate(worker_run):
+    result = _run_gate(_gate_environment(SCOPE_WORKER_RUN=worker_run))
+    assert result.returncode != 0
+    assert "Invalid qualified-provider classification" in result.stderr
+
+
+def test_the_documentation_skip_cannot_be_reused_as_an_inputs_skip():
+    result = _run_gate(
+        _gate_environment(
+            SCOPE_RUN="true",
+            SCOPE_REASON="non-documentation-change",
+            SCOPE_WORKER_RUN="false",
+            SCOPE_WORKER_REASON="documentation-only",
+            WORKER_RESULT="skipped",
+        )
+    )
+    assert result.returncode != 0
+
+
+def test_declared_provider_inputs_cover_every_path_the_job_reads():
+    root = WORKFLOW.parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "change_scope", root / "scripts/change_scope.py"
+    )
+    scope = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scope)
+    covered = scope.WORKER_PROFILE_INPUTS
+
+    def declared(path):
+        return any(
+            path == entry or (entry.endswith("/") and path.startswith(entry))
+            for entry in covered
+        )
+
+    source = (root / "scripts/worker_profile.py").read_text()
+    assert declared("security/worker-profile/profile.json"), "the pin directory is an input"
+    for script in re.findall(r'ROOT / "scripts/([^"]+)"', source):
+        assert declared(f"scripts/{script}"), f"{script} is read but not declared"
+    for module in re.findall(r'for module in \(([^)]*)\)', source)[0].split(","):
+        name = module.strip().strip('"')
+        assert declared(f"deploy/{name}/relay.mjs"), f"deploy/{name} is read but not declared"
+
+    job = yaml.safe_load(WORKFLOW.read_text())["jobs"]["worker_profile"]
+    assert declared(".github/workflows/checks.yml"), "the job's own definition is an input"
+    assert any("uv sync --locked" in step.get("run", "") for step in job["steps"])
+    for name in ("pyproject.toml", "uv.lock"):
+        assert declared(name), f"{name} resolves the job's environment but is not declared"
+    for step in job["steps"]:
+        version_file = (step.get("with") or {}).get("version-file")
+        if version_file:
+            assert declared(version_file), f"{version_file} pins uv but is not declared"
