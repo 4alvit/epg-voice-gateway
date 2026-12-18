@@ -27,6 +27,8 @@ jobs:
     outputs:
       run: ${{ steps.scope.outputs.run }}
       reason: ${{ steps.scope.outputs.reason }}
+      worker_run: ${{ steps.scope.outputs.worker_run }}
+      worker_reason: ${{ steps.scope.outputs.worker_reason }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -194,9 +196,14 @@ jobs:
           compression-level: 0
           retention-days: 7
 
+  # Compiling the pinned provider takes 20-33 minutes, so a pull request that
+  # cannot change its answer holds the required `python` aggregate unsettled for
+  # that whole time. The pin, the profile scripts and the pinned ref live in the
+  # inputs `scope` classifies; every push to the default branch still builds, so a
+  # fresh build keeps proving the qualified bytes.
   worker_profile:
     needs: scope
-    if: (needs.scope.outputs.run != 'false' || needs.scope.outputs.reason != 'documentation-only') && (github.event.repository.private != true)
+    if: (needs.scope.outputs.run != 'false' || needs.scope.outputs.reason != 'documentation-only') && needs.scope.outputs.worker_run != 'false' && (github.event.repository.private != true)
     runs-on: ${{ fromJSON((vars.CI_RUNNER_MODE == 'self-hosted' || vars.CI_RUNNER_MODE == 'k3s') && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))) && (vars.CI_RUNNER_LABELS || '[]') || '["ubuntu-latest"]') }}
     timeout-minutes: 70
     steps:
@@ -279,6 +286,8 @@ jobs:
           SCOPE_RESULT: ${{ needs.scope.result }}
           SCOPE_RUN: ${{ needs.scope.outputs.run }}
           SCOPE_REASON: ${{ needs.scope.outputs.reason }}
+          SCOPE_WORKER_RUN: ${{ needs.scope.outputs.worker_run }}
+          SCOPE_WORKER_REASON: ${{ needs.scope.outputs.worker_reason }}
           PYTHON_RESULT: ${{ needs.python_checks.result }}
           NODE_RESULT: ${{ needs.node_checks.result }}
           CONTAINER_RESULT: ${{ needs.container.result }}
@@ -297,7 +306,20 @@ jobs:
             exit 0
           fi
           [[ "$SCOPE_RUN" == true ]] || { echo 'Invalid change classification' >&2; exit 1; }
-          if [[ "$PYTHON_RESULT" != success || "$NODE_RESULT" != success || ( "$PUBLIC_REPOSITORY" == true && ( "$CONTAINER_RESULT" != success || "$WORKER_RESULT" != success ) ) ]]; then
+          # The qualified-provider job is required, not optional: a run that failed
+          # reddens this check. The only skip accepted here is the one the
+          # classifier proved on a pull request diff, and the documentation-only
+          # skip is a different reason, already settled by the branch above.
+          if [[ "$SCOPE_WORKER_RUN" == true ]]; then
+            REQUIRED_WORKER=success
+          elif [[ "$SCOPE_WORKER_RUN" == false && "$SCOPE_WORKER_REASON" == worker-inputs-unchanged ]]; then
+            REQUIRED_WORKER=skipped
+          else
+            printf 'Invalid qualified-provider classification: run=%s reason=%s\n' "$SCOPE_WORKER_RUN" "$SCOPE_WORKER_REASON" >&2
+            exit 1
+          fi
+          printf 'Qualified provider job: required result %s (%s)\n' "$REQUIRED_WORKER" "$SCOPE_WORKER_REASON"
+          if [[ "$PYTHON_RESULT" != success || "$NODE_RESULT" != success || ( "$PUBLIC_REPOSITORY" == true && ( "$CONTAINER_RESULT" != success || "$WORKER_RESULT" != "$REQUIRED_WORKER" ) ) ]]; then
             printf 'Required checks did not succeed: Python=%s Node=%s Container=%s Worker=%s\n' "$PYTHON_RESULT" "$NODE_RESULT" "$CONTAINER_RESULT" "$WORKER_RESULT" >&2
             exit 1
           fi
