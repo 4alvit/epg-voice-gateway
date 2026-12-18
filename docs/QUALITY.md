@@ -18,6 +18,51 @@ The 45-dependency result covers the selected installed Python environment. It do
 
 Before treating the whole project as meeting vulnerability-remediation criteria, record the exact resolved build packages and container platform/digest, scan their dependencies, and review the provider executable and its Go dependencies for applicable advisories. Upgrade or provide a fully tested compatible replacement for affected components. Keep unverified criteria marked unmet until this work is complete; a transport test alone is not a dependency audit.
 
+### Container shadow security update — 2026-12-18
+
+The pinned runtime base ships `passwd` and `login.defs` `1:4.17.4-2`, affected by
+[DSA-6714-1](https://security-tracker.debian.org/tracker/DSA-6714-1)
+([CVE-2026-150246](https://security-tracker.debian.org/tracker/CVE-2026-150246)):
+the account-management utilities scan the whole command line for `--prefix`
+before parsing their own options, so an attacker-controlled argument beginning
+`--prefix=` is taken as the account-database filesystem prefix; with a symbolic
+link race it allows the system password file to be overwritten and root gained.
+The blocking container gate reported both binaries with `Status: fixed` and
+`FixedVersion: 1:4.17.5-0+deb13u1`, and the Dockerfile upgrades the pair to that
+exact revision with `-t trixie-security`, in the same targeted style as the XZ,
+APT, zlib, zstd, openssl and glibc repairs.
+
+The base digest is not the lever here. It pins trixie main, which still serves
+`1:4.17.4-2`, so rolling the digest would move nothing; the archive index diff
+between `trixie` and `trixie-security` names exactly these two binaries on amd64
+and arm64. They are one source upload and are declared against libraries the
+image already carries (`libc6 2.41-12+deb13u6`, `libpam0g 1.7.0-5`,
+`libselinux1 3.8.1-1`, `libsemanage2 3.8.1-1`, `base-passwd 3.6.7`), so a
+before/after rebuild on one architecture moved two lines of the 143-package
+inventory and nothing else. Checks run
+[50364428727](https://github.com/4alvit/epg-voice-gateway/actions/runs/50364428727),
+job `container` 155374768457, passed with `blocking_findings` empty and 51 HIGH
+findings remaining; unfixed OS findings stay listed, and this targeted repair is
+not a zero-vulnerability claim.
+
+### Container glibc security update — 2026-12-12
+
+The pinned runtime base ships `libc6` and `libc-bin` below the revision Debian
+published for [DSA-6693-1](https://security-tracker.debian.org/tracker/DSA-6693-1)
+([CVE-2026-136270](https://security-tracker.debian.org/tracker/CVE-2026-136270)).
+The blocking container gate reported the pair as a fixed HIGH finding, and
+`2.41-12+deb13u6` is published only in `trixie-security` while the base digest
+pins trixie main, so the Dockerfile upgrades `libc6` and `libc-bin` together to
+that version with `-t trixie-security`, beside the existing XZ, APT, zlib, zstd
+and openssl repairs. The base digest and every installer, build and runtime lock
+stay unchanged.
+
+Checks run
+[48947004555](https://github.com/4alvit/epg-voice-gateway/actions/runs/48947004555),
+job `container` 150555479058, passed on the merged commit `968d1727`. The
+util-linux and perl-base advisories had no fixed version in the archive then, so
+they remained reported and unfixed, as they still are.
+
 ### Container openssl security update — 2026-12-05
 
 The pinned runtime base ships CPython's system TLS library `openssl`/`libssl3t64`
