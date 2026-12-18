@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Delegate Worker deployment to a verified, unchanged shared Cloudflare profile."""
+"""Delegate Worker deployment to a verified, unchanged shared Cloudflare profile.
+
+The profile is copied from a pinned upstream ref, so these bytes are the
+qualification's own and never a local re-derivation.
+"""
 import argparse
 import contextlib
 import hashlib
