@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Skip heavy CI only for a complete Git diff of ordinary documentation files.
+"""Classify a complete Git diff for documentation-only and worker-profile scope.
 
 The event payload supplies immutable revisions, never a (possibly truncated)
 changed-files list. Unknown inputs and failures request the full pipeline. This
@@ -75,11 +75,39 @@ PROTECTED_PARTS = {
     "vendor-bin",
 }
 MAX_DIFF_BYTES = 8 * 1024 * 1024
+# Everything the qualified-provider job reads. Its provider is compiled from the
+# upstream ref pinned in the workflow, so nothing else in the tree can change its
+# answer. Entries are exact paths or one directory prefix ending in "/"; a path is
+# deliberately never a glob. A rule that misses a new input is caught by
+# tests/test_ci_workflow.py, which derives the list this job needs from the job
+# and from scripts/worker_profile.py themselves.
+WORKER_PROFILE_INPUTS = (
+    ".github/workflows/checks.yml",
+    "container/requirements-export.in",
+    "container/requirements-export.txt",
+    "deploy/alexa-worker-vpc/",
+    "deploy/google-home-worker-vpc/",
+    "pyproject.toml",
+    "scripts/check_worker_plans.py",
+    "scripts/worker_profile.py",
+    "security/worker-profile/",
+    "uv.lock",
+)
 
 
 def decision(run, reason):
     """Return the stable function/CLI output contract without exposing file data."""
     return {"run": run, "reason": reason}
+
+
+def worker_decision(run, reason, worker_run, worker_reason):
+    """Keep both classifications, so the gate can tell one skip kind from the other."""
+    return {
+        "run": run,
+        "reason": reason,
+        "worker_run": worker_run,
+        "worker_reason": worker_reason,
+    }
 
 
 def literal_path(path):
@@ -189,46 +217,64 @@ def git(repo, operation, revision=""):
 
 
 def classify_record(header, raw_path, explicit, required):
-    """Validate one complete raw record before classifying its ordinary path."""
+    """Validate one raw record; report its path, or None when it is malformed."""
     fields = header.split()
     if len(fields) != 5 or not fields[0].startswith(b":"):
-        return decision(True, "invalid-diff")
+        return decision(True, "invalid-diff"), None
     before, after, old_hash, new_hash, status = fields
     if not all(
         REVISION.fullmatch(value.decode("ascii")) for value in (old_hash, new_hash)
     ):
-        return decision(True, "invalid-diff")
+        return decision(True, "invalid-diff"), None
     expected_modes = {
         b"A": (b"000000", b"100644"),
         b"D": (b"100644", b"000000"),
         b"M": (b"100644", b"100644"),
     }
     if expected_modes.get(status) != (before[1:], after):
-        return decision(True, "non-regular-or-mode-change")
+        return decision(True, "non-regular-or-mode-change"), None
     path = raw_path.decode("utf-8")
     if path in required:
-        return decision(True, "required-path-change")
+        return decision(True, "required-path-change"), path
     if not documentation_path(path, explicit):
-        return decision(True, "non-documentation-change")
-    return None
+        return decision(True, "non-documentation-change"), path
+    return None, path
 
 
 def classify_diff(raw, explicit, required):
-    """Read NUL-delimited raw records, checking modes and both sides of renames."""
+    """Read NUL-delimited raw records, returning the first reason and every path.
+
+    The path list is None unless every record was structurally valid, so a
+    malformed diff can never be read as "no qualifying path was touched".
+    """
     if not raw:
-        return decision(True, "empty-diff")
+        return decision(True, "empty-diff"), None
     if len(raw) > MAX_DIFF_BYTES or not raw.endswith(b"\0"):
-        return decision(True, "invalid-diff")
+        return decision(True, "invalid-diff"), None
     records = raw[:-1].split(b"\0")
     if len(records) % 2:
-        return decision(True, "invalid-diff")
+        return decision(True, "invalid-diff"), None
+    result, paths = None, []
     for position in range(0, len(records), 2):
-        result = classify_record(
+        outcome, path = classify_record(
             records[position], records[position + 1], explicit, required
         )
-        if result is not None:
-            return result
-    return decision(False, "documentation-only")
+        if path is None:
+            # First reason wins, exactly as when the scan stopped at the first one.
+            return (result or outcome), None
+        paths.append(path)
+        if result is None and outcome is not None:
+            result = outcome
+    return (result or decision(False, "documentation-only")), tuple(paths)
+
+
+def worker_input_touched(paths, inputs=WORKER_PROFILE_INPUTS):
+    """A path listed exactly, or living under a directory prefix, is an input."""
+    return any(
+        path == entry or (entry.endswith("/") and path.startswith(entry))
+        for entry in inputs
+        for path in paths
+    )
 
 
 # The function mirrors the workflow's event and two explicit policy lists.
@@ -236,35 +282,55 @@ def classify_diff(raw, explicit, required):
 def classify(
     repo, event_name, event, documentation_paths=(), *, required_paths=(), force=False
 ):
-    """Return {run: bool, reason: str}; uncertainty always requests full CI."""
+    """Return {run, reason, worker_run, worker_reason}; uncertainty requests full CI.
+
+    The qualified-provider job is held back only on a pull request whose complete
+    diff touches none of its inputs, because a default-branch build is the
+    evidence that the pinned provider still reproduces its qualified bytes.
+    """
     if force:
-        return decision(True, "forced")
+        return worker_decision(True, "forced", True, "forced")
     if event_name not in ("pull_request", "merge_group", "push"):
-        return decision(True, "unsupported-event")
+        return worker_decision(True, "unsupported-event", True, "unsupported-event")
     if not isinstance(documentation_paths, (list, tuple)) or not all(
         document_name(path) for path in documentation_paths
     ):
-        return decision(True, "invalid-documentation-paths")
+        return worker_decision(
+            True, "invalid-documentation-paths", True, "invalid-documentation-paths"
+        )
     if not isinstance(required_paths, (list, tuple)) or not all(
         literal_path(path) for path in required_paths
     ):
-        return decision(True, "invalid-required-paths")
+        return worker_decision(
+            True, "invalid-required-paths", True, "invalid-required-paths"
+        )
     try:
         base, head, separator = event_revisions(event_name, event)
     except (KeyError, TypeError, ValueError):
-        return decision(True, "invalid-revisions")
+        return worker_decision(True, "invalid-revisions", True, "invalid-revisions")
     try:
         if git(repo, "shallow").strip() != b"false":
-            return decision(True, "incomplete-history")
+            return worker_decision(True, "incomplete-history", True, "incomplete-history")
         for revision in (base, head):
             if git(repo, "commit-type", revision).strip() != b"commit":
-                return decision(True, "invalid-revisions")
+                return worker_decision(
+                    True, "invalid-revisions", True, "invalid-revisions"
+                )
         raw = git(repo, "diff", f"{base}{separator}{head}")
-        return classify_diff(
+        result, paths = classify_diff(
             raw, frozenset(documentation_paths), frozenset(required_paths)
         )
     except (OSError, ValueError, subprocess.SubprocessError):
-        return decision(True, "git-error")
+        return worker_decision(True, "git-error", True, "git-error")
+    if not result["run"]:
+        return worker_decision(False, result["reason"], False, "documentation-only")
+    if paths is None:
+        return worker_decision(True, result["reason"], True, result["reason"])
+    if event_name != "pull_request":
+        return worker_decision(True, result["reason"], True, "no-pull-request-diff")
+    if worker_input_touched(paths):
+        return worker_decision(True, result["reason"], True, "worker-input-change")
+    return worker_decision(True, result["reason"], False, "worker-inputs-unchanged")
 
 
 def json_paths(value, repeated):
@@ -284,18 +350,22 @@ def from_arguments(args):
             args.documentation_paths_json, args.documentation_path
         )
     except (TypeError, ValueError):
-        return decision(True, "invalid-documentation-paths")
+        return worker_decision(
+            True, "invalid-documentation-paths", True, "invalid-documentation-paths"
+        )
     try:
         required_paths = json_paths(args.required_paths_json, args.require_path)
     except (TypeError, ValueError):
-        return decision(True, "invalid-required-paths")
+        return worker_decision(
+            True, "invalid-required-paths", True, "invalid-required-paths"
+        )
     try:
         # The runner selects its event file; CLI values cannot choose a file to read.
         event = json.loads(
             Path(os.environ.get("GITHUB_EVENT_PATH", "")).read_text(encoding="utf-8")
         )
     except (OSError, ValueError):
-        return decision(True, "invalid-event-file")
+        return worker_decision(True, "invalid-event-file", True, "invalid-event-file")
     return classify(
         args.repo,
         args.event_name,
@@ -306,7 +376,7 @@ def from_arguments(args):
 
 
 def main(argv=None):
-    """Print JSON and append the two stable, single-line GitHub job outputs."""
+    """Print JSON and append the four stable, single-line GitHub job outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
     parser.add_argument("--event-name", default=os.environ.get("GITHUB_EVENT_NAME", ""))
@@ -325,6 +395,8 @@ def main(argv=None):
             with open(output_path, "a", encoding="utf-8") as output:
                 output.write(
                     f"run={str(result['run']).lower()}\nreason={result['reason']}\n"
+                    f"worker_run={str(result['worker_run']).lower()}\n"
+                    f"worker_reason={result['worker_reason']}\n"
                 )
         except OSError:
             print("change-scope: cannot write GitHub outputs", file=sys.stderr)
