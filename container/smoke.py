@@ -19,7 +19,19 @@ assert os.getuid() == 10001, "The image must run as its unprivileged service use
 assert importlib.util.find_spec("pip") is None, "The runtime must not ship pip's vendors"
 assert importlib.util.find_spec("ensurepip") is None, "The bundled installer must be absent"
 assert not any(shutil.which(name) for name in ("pip", "pip3", "pip3.14"))
-assert importlib.metadata.version("cryptography") == "50.0.2"
+
+
+def locked_pin(name):
+    """Read the version the reviewed runtime lock selects for one wheel."""
+    for line in Path("/app/requirements.lock").read_text().splitlines():
+        if line.startswith(name + "=="):
+            return line.split()[0].split("==", 1)[1]
+    raise AssertionError(f"The runtime lock does not pin {name}")
+
+
+assert importlib.metadata.version("cryptography") == locked_pin("cryptography"), (
+    "The installed crypto wheel must be the one the reviewed lock selects"
+)
 assert backend.openssl_version_number() >= 0x40000030, (
     "The installed crypto wheel must include OpenSSL 4.0.3 or newer"
 )
