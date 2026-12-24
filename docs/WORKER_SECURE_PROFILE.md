@@ -9,7 +9,7 @@ listed below. Selecting this profile is therefore required for the qualified
 Worker provisioning path.
 
 The adapter delegates to the exact shared
-[builder and local-state runtime](https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/tree/5d584e658a9541b1132d1503af033ce244ca9b40).
+[builder and local-state runtime](https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/tree/ba85e6a6689b6057da0d5f43931506aa1f9f936e).
 Its [qualification pins](../security/worker-profile/README.md) explain the
 external byte authority and retained original test receipts. It never accepts
 an arbitrary executable on the strength of self-supplied provenance.
@@ -25,7 +25,7 @@ the package. Artifact retention is 30 days; the original receipts remain in Git.
 
 ```sh
 git clone https://github.com/victron-venus/terraform-cloudflare-inverter-gateway.git ../cloudflare-profile
-git -C ../cloudflare-profile checkout --detach 5d584e658a9541b1132d1503af033ce244ca9b40
+git -C ../cloudflare-profile checkout --detach ba85e6a6689b6057da0d5f43931506aa1f9f936e
 # If rebuilding, use the actual Go 1.27.5 Linux amd64 executable:
 python3 scripts/worker_profile.py --shared-source ../cloudflare-profile build \
   --go /absolute/path/to/go1.27.5/bin/go --output /private/path/qualified-provider

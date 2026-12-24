@@ -1,7 +1,7 @@
 # External qualification authority
 
 `profile.json` pins the exact merged source of
-[victron-venus/terraform-cloudflare-inverter-gateway](https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/tree/5d584e658a9541b1132d1503af033ce244ca9b40).
+[victron-venus/terraform-cloudflare-inverter-gateway](https://github.com/victron-venus/terraform-cloudflare-inverter-gateway/tree/ba85e6a6689b6057da0d5f43931506aa1f9f936e).
 The shared builder and runtime are not forked here. The adapter stages only the
 listed source files, verifies each SHA-256, and executes them in an isolated
 Python interpreter. The MIT notice is preserved in `SHARED-MIT-LICENSE`.
@@ -12,7 +12,7 @@ The [qualification run 49019930551](https://github.com/victron-venus/terraform-c
 completed all 397 package tests across sixteen disjoint shards, the source
 vulnerability analysis and the real TLS boundary tests under both Terraform and
 OpenTofu. Its tested PR head was `2d2406821594c92ff4472f00863b6b5091466628`;
-the merge `5d584e658a9541b1132d1503af033ce244ca9b40` preserves that tree.
+the merge `ba85e6a6689b6057da0d5f43931506aa1f9f936e` preserves that tree.
 The workflow's synthetic merge checkout, recorded in every original receipt,
 was `a4ae5bde8d2f7f3cb6d528b74df05c8a0219c01d`.
 
